@@ -163,6 +163,8 @@ function hookSaveEditButtons(element: HTMLElement) {
 function cleanupElement(e: HTMLElement): HTMLElement | undefined {
     if (e.querySelector(".deleted-comment") !== null) {
         e.classList.remove(parsedClass);
+        e.querySelectorAll(".csic-parsed-url")
+            .forEach(i => i.classList.remove("csic-parsed-url", "csic-related-url"))
         return undefined;
     }
     return e;
@@ -175,6 +177,8 @@ function notYetParsed(e: HTMLElement): boolean {
 function markAsParsed(e: HTMLElement): HTMLElement {
     if (e.id != "discussion-1") {
         e.classList.add(parsedClass);
+        e.querySelectorAll("span.comment-item-text > a")
+            .forEach(i => i.classList.add("csic-parsed-url"));
     }
     return e;
 }

@@ -40,12 +40,16 @@ export class ReferencedSearchQueryActual extends ReferencedSearchQuery implement
             }
             div.append(resultsContainer);
         }
-        div.addEventListener("mouseenter", e => {
-            this.element.style.backgroundColor = "#FFFFFF";
-        })
-        div.addEventListener("mouseleave", e => {
-            this.element.style.backgroundColor = "";
-        })
+            div.addEventListener("mouseenter", () => {
+                if (div.parentElement.classList.contains("csic-major-container")) {
+                    this.element.classList.add("csic-related-url");
+                }
+            })
+            div.addEventListener("mouseleave", () => {
+                if (div.parentElement.classList.contains("csic-major-container")) {
+                    this.element.classList.remove("csic-related-url");
+                }
+            })
         return div;
     }
 

@@ -115,14 +115,14 @@ export class ReferencedStringActual extends ReferencedString implements Htmleabl
         container.appendChild(translationStatusWrapper);
         container.appendChild(translationTextWrapper);
         container.appendChild(sourceTextWrapper);
-        container.addEventListener("mouseenter", e => {
-            if (container.parentElement.classList.contains(("csic-major-container"))) {
-                this.element.style.backgroundColor = "#FFFFFF";
+        container.addEventListener("mouseenter", () => {
+            if (container.parentElement.classList.contains("csic-major-container")) {
+                this.element.classList.add("csic-related-url");
             }
         })
-        container.addEventListener("mouseleave", e => {
-            if (container.parentElement.classList.contains(("csic-major-container"))) {
-                this.element.style.backgroundColor = "";
+        container.addEventListener("mouseleave", () => {
+            if (container.parentElement.classList.contains("csic-major-container")) {
+                this.element.classList.remove("csic-related-url");
             }
         })
         return container;
