@@ -41,12 +41,12 @@ export class ReferencedStringActual extends ReferencedString implements Htmleabl
     id: ReferencedStringId;
     filePath?: string;
 
-    constructor(projectId: number, stringId: number, source: string, translation?: string, translationStatus?: TranslationStatus, key?: string, filePath?: string) {
-        super();
+    constructor(element: HTMLElement, projectId: number, stringId: number, source: string, translation?: string, translationStatus?: TranslationStatus, key?: string, filePath?: string) {
+        super(element);
         this.source = source;
         this.translation = translation;
         this.translationStatus = translationStatus;
-        this.id = new ReferencedStringId(projectId, stringId);
+        this.id = new ReferencedStringId(element, projectId, stringId);
         this.key = key;
         this.filePath = filePath;
     }
@@ -136,8 +136,9 @@ export class ReferencedStringActual extends ReferencedString implements Htmleabl
 
 }
 
-export function fromPhrasesResponseDataPhrase(phrase: CrowdinPhrasesResponseDataPhrase, query: ReferencedSearchQuery) {
-    return new ReferencedStringActual(query.getProjectId(),
+export function fromPhrasesResponseDataPhrase(element: HTMLElement, phrase: CrowdinPhrasesResponseDataPhrase, query: ReferencedSearchQuery) {
+    return new ReferencedStringActual(element,
+        query.getProjectId(),
         phrase.id,
         phrase.text,
         phrase.top_suggestion_text,

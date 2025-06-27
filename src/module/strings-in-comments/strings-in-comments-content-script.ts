@@ -3,27 +3,32 @@ import {ReferencedString} from "./aux-objects/reference/string/referenced-string
 import {ReferencedStringId} from "./aux-objects/reference/string/referenced-string-id";
 import {ReferencedStringActual} from "./aux-objects/reference/string/referenced-string-actual";
 import {observeElementEvenIfNotReady} from "../../util/util";
-import {CrowdinSearchParameters, CrowdinSearchQueryType} from "../../util/crowdin/crowdin-search-parameters";
+import {
+    CrowdinSearchParameters,
+    CrowdinSearchParametersBasic,
+    CrowdinSearchQueryType
+} from "../../util/crowdin/crowdin-search-parameters";
 import {getFileId, getProjectId} from "../../apis/crowdin/crowdin-main";
 import {ReferencedSearchQuery} from "./aux-objects/reference/search-query/referenced-search-query";
 import {ReferencedSearchQueryActual} from "./aux-objects/reference/search-query/referenced-search-query-actual";
-import {isHtmleable, Reference} from "./aux-objects/reference/reference";
+import {Reference} from "./aux-objects/reference/reference";
 import {getCurrentLanguageId} from "../../apis/crowdin/crowdin-aux-functions";
 import {nonPersistedCommentId, parsedClass} from "./constants";
 import {getFallback, processReferencedString} from "./string/referenced-string-processing";
 import {processReferencedSearchQuery} from "./search-query/referenced-search-query-processing";
 import {ExtensionMessage, ExtensionMessageId} from "./aux-objects/extension-message";
+import {isHtmleable} from "../../util/html-eable";
 
 function setupCommentElementTopDown(comment: CommentWithReferences) {
     if (comment.references.length === 0) {
-        const textElement = document.querySelector(comment.elementId).querySelector("span.comment-item-text");
+        const textElement = comment.element.querySelector("span.comment-item-text");
         textElement.querySelectorAll(".csic-container").forEach(c => c.remove());
         return;
     }
     updateCommentElementTopDown(comment);
 }
 function updateCommentElementTopDown(comment: CommentWithReferences) {
-    const textElement = document.querySelector(comment.elementId).querySelector("span.comment-item-text")
+    const textElement = comment.element.querySelector("span.comment-item-text")
     if (textElement === null) {
         return;
     }
@@ -71,53 +76,53 @@ function isFirst(entry: ReferencedString, index: number, array: ReferencedString
 }
 
 function getLinks(comment: CommentWithReferences, currentLanguageId: number): CommentWithReferences {
-    const urls = findUrlsInComment(comment);
-    const exactReferences = getLinksWithExactId(urls);
-    const queryReferences = getLinksWithCrowdinSearch(urls, currentLanguageId);
+    const anchorElements = findAnchorsInElement(comment);
+    const exactReferences = getLinksWithExactId(anchorElements);
+    const queryReferences = getLinksWithCrowdinSearch(anchorElements, currentLanguageId);
     return comment.withReplacedReferences(exactReferences.concat(queryReferences))
 }
 
-function getLinksWithExactId(urls: URL[]): Reference[] {
-    return urls
-        .filter(url => urlHasExactStringId(url))
-        .map(url => ReferencedStringId.fromUrl(url))
+function getLinksWithExactId(anchorElements: HTMLAnchorElement[]): Reference[] {
+    return anchorElements
+        .filter(anchor => urlFromAnchorHasExactStringId(anchor))
+        .map(anchor => ReferencedStringId.fromAnchorElement(anchor))
         .filter((entry, index, array) => isFirst(entry, index, array))
 }
 
-function getLinksWithCrowdinSearch(urls: URL[], currentLanguageId: number): Reference[] {
+function getLinksWithCrowdinSearch(anchorElements: HTMLAnchorElement[], currentLanguageId: number): Reference[] {
     const references: ReferencedSearchQuery[] = []
-    urls
-        .map(url => url)
-        .filter(url => url.hash.match(/^#q=\S+$/) || urlIsForAdvancedOrCroQLFiltering(url))
-        .map(url => ({
-            url: url,
-            params: CrowdinSearchParameters.fromUrl(url, currentLanguageId)
+    anchorElements
+        .filter(anchor => anchor.hash.match(/^#q=\S+$/) || anchorUrlIsForCroQLOrAdvancedFiltering(anchor))
+        .map(anchor => ({
+            anchor: anchor,
+            url: new URL(anchor.href, anchor.baseURI),
+            params: CrowdinSearchParameters.fromAnchorElement(anchor, currentLanguageId)
         })).map(obj => references.push(
-            new ReferencedSearchQuery(getProjectId(new URL(obj.url)),
+            new ReferencedSearchQuery(obj.anchor,
+                getProjectId(new URL(obj.url)),
                 obj.params,
                 new URL(obj.url)))
         )
     return references;
 }
 
-function urlHasExactStringId(url: URL) {
-    return url.hash.match(/^#\d+$/);
+function urlFromAnchorHasExactStringId(anchorElement: HTMLAnchorElement) {
+    return anchorElement.hash.match(/^#\d+$/);
 }
 
-function urlIsForAdvancedOrCroQLFiltering(url: URL) {
+
+function anchorUrlIsForCroQLOrAdvancedFiltering(anchor: HTMLAnchorElement) {
+    const url = new URL(anchor.href, anchor.baseURI);
     const value = parseInt(url.searchParams.get("value"));
-    if (urlHasExactStringId(url)) {
+    if (urlFromAnchorHasExactStringId(anchor)) {
         return false;
     }
     return value === CrowdinSearchQueryType.CROQL_FILTERING || value === CrowdinSearchQueryType.ADVANCED_FILTERING;
 }
 
-function findUrlsInComment(comment: CommentWithReferences): URL[] {
-    const parsed = new DOMParser().parseFromString(comment.htmlContent, "text/html");
-    return Array.from(parsed.querySelectorAll("a"))
+function findAnchorsInElement(comment: CommentWithReferences): HTMLAnchorElement[] {
+    return Array.from(comment.element.querySelectorAll("a"))
         .filter(element => !element.classList.contains("user-info"))
-        .map((element) => element.href)
-        .map(url => new URL(url));
 }
 
 async function getTranslations(comment: CommentWithReferences): Promise<CommentWithReferences> {
@@ -173,8 +178,7 @@ function markAsParsed(e: HTMLElement): HTMLElement {
 }
 
 function markAsLoading(comment: CommentWithReferences): CommentWithReferences {
-    let commentElement = document.querySelector(comment.elementId);
-    const textElement = commentElement.querySelector("span.comment-item-text")
+    const textElement = comment.element.querySelector("span.comment-item-text")
     if (textElement === null) {
         return comment;
     }
@@ -199,8 +203,8 @@ async function reloadComments(): Promise<void> {
         .filter(e => e.id !== nonPersistedCommentId)
         .filter(e => notYetParsed(e))
         .map(e => markAsParsed(e))
-        .map(e => new CommentWithReferences(`#${e.id}`, e.querySelector(".comment-item-text")?.innerHTML))
-        .filter(comment => comment.elementId !== nonPersistedCommentId)
+        .map(e => new CommentWithReferences(e))
+        .filter(comment => comment.element.id !== nonPersistedCommentId)
         .map(comment => getLinks(comment, currentLanguageId))
         .map(comment => markAsLoading(comment))
         .map(comment => getTranslations(comment))
@@ -224,21 +228,26 @@ function checkIfThereIsFallbackForUrl(disconnectObserver: () => void) {
     let csicKey = originalUrl.searchParams.get("csic-key");
     let fileId = getFileId(originalUrl);
     if (csicKey && fileId !== "all") {
-        const ref = new ReferencedStringId(getProjectId(originalUrl),
-            parseInt(originalUrl.hash.replace("#", "")),
-            getFileId(originalUrl) as number,
-            csicKey);
-
         getCurrentLanguageId()
-            .then(l => ref.toCrowdinSearchParametersBasic(l))
+            .then(l => {
+                const query = new CrowdinSearchParametersBasic(CrowdinSearchQueryType.SHOW_ALL,
+                    getProjectId(originalUrl),
+                    getFileId(originalUrl) as number,
+                    l,
+                    1,
+                    csicKey);
+                query.search_strict = true;
+                query.search_scope = "key";
+                return query;
+            })
             .then(param => getFallback(param))
             .then(result => {
                 if (result) {
                     const newUrl = new URL(originalUrl);
-                    newUrl.hash = result.getStringId().toString();
+                    newUrl.hash = result.id.toString();
                     window.postMessage({
                         identifier: ExtensionMessageId.NOTIFICATION_SUCCESS,
-                        message: `Found exact string using token ${ref.getFallbackKey()} in URL. Redirecting...`,
+                        message: `Found exact string using token ${csicKey} in URL. Redirecting...`,
                     } as ExtensionMessage<string>)
                     setTimeout(() => window.location.href = newUrl.href, 2000);
                 }

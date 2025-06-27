@@ -6,6 +6,8 @@ import {
 
 export abstract class ReferencedString implements Reference {
 
+    readonly element: HTMLElement;
+
     abstract getProjectId(): number;
 
     abstract getStringId(): number;
@@ -13,6 +15,11 @@ export abstract class ReferencedString implements Reference {
     abstract getFallbackFileId(): number | null;
 
     abstract getFallbackKey(): string | null;
+
+
+    protected constructor(element: HTMLElement) {
+        this.element = element;
+    }
 
     /**
      * Converts this ReferencedString into a CrowdinSearchParametersBasic instance.

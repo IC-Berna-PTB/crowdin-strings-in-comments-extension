@@ -7,10 +7,12 @@ export async function processReferencedSearchQuery(referencedSearchQuery: Refere
     const searchParameters = referencedSearchQuery.toCrowdinSearchParameters();
     return getMultiplePhrases(searchParameters)
         .then(r => r.data)
-        .then(r => new ReferencedSearchQueryActual(searchParameters.project_id,
+        .then(r => new ReferencedSearchQueryActual(
+            referencedSearchQuery.element,
+            searchParameters.project_id,
             searchParameters,
             referencedSearchQuery.getOriginalUrl(),
-            r.phrases.map(p => fromPhrasesResponseDataPhrase(p, referencedSearchQuery)),
+            r.phrases.map(p => fromPhrasesResponseDataPhrase(referencedSearchQuery.element, p, referencedSearchQuery)),
             r.found))
 
 }

@@ -4,8 +4,11 @@ import {ReferencedStringActual} from "../aux-objects/reference/string/referenced
 import {CrowdinPhraseResponse} from "../../../apis/crowdin/single-phrase/crowdin-phrase-response";
 import {getSinglePhrase} from "../../../apis/crowdin/single-phrase/crowdin-single-phrase-call";
 import {CrowdinSearchParametersBasic} from "../../../util/crowdin/crowdin-search-parameters";
-import {ReferencedSearchQuery} from "../aux-objects/reference/search-query/referenced-search-query";
-import {processReferencedSearchQuery} from "../search-query/referenced-search-query-processing";
+import {getMultiplePhrases} from "../../../apis/crowdin/multiple-phrases/crowdin-multiple-phrases-call";
+import {
+    CrowdinPhrasesResponseDataPhrase
+} from "../../../apis/crowdin/multiple-phrases/crowdin-phrases-response-data-phrase";
+import {convertCrowdinTranslationStatus} from "../../../util/getFetchParams";
 
 export async function processReferencedString(referencedString: ReferencedString): Promise<ReferencedString> {
     return await getSinglePhrase(referencedString.getProjectId(), await getCurrentLanguageId(), referencedString.getStringId())
@@ -19,7 +22,8 @@ export async function processReferencedString(referencedString: ReferencedString
 function processExactIdResponse(exactIdResponse: CrowdinPhraseResponse, referencedString: ReferencedString): ReferencedStringActual | undefined {
     if (exactIdResponse.data.success) {
         const r = exactIdResponse.data;
-        return new ReferencedStringActual(referencedString.getProjectId(),
+        return new ReferencedStringActual(referencedString.element,
+            referencedString.getProjectId(),
             referencedString.getStringId(),
             r.translation.text,
             r.top_suggestion,
@@ -33,17 +37,28 @@ function processExactIdResponse(exactIdResponse: CrowdinPhraseResponse, referenc
 async function ifExactIdDoesntExist(referencedString: ReferencedString): Promise<ReferencedStringActual> {
     const parameters = referencedString.toCrowdinSearchParametersBasic(await getCurrentLanguageId());
     if (parameters != undefined) {
-        return await getFallback(parameters);
+        const result = await getFallback(parameters);
+        if (result) {
+            return new ReferencedStringActual(referencedString.element,
+                referencedString.getProjectId(),
+                referencedString.getStringId(),
+                result.text,
+                result.top_suggestion_text,
+                convertCrowdinTranslationStatus(result.translation_status),
+                result.key,
+                result.file_path)
+        }
     }
     throw new Error("The referenced string does not have a fallback key");
 }
 
-export async function getFallback(searchParameters: CrowdinSearchParametersBasic): Promise<ReferencedStringActual> {
-    let fallbackResponse = await processReferencedSearchQuery(new ReferencedSearchQuery(searchParameters.project_id,
-        searchParameters,
-        searchParameters.url));
-    if (fallbackResponse.totalResults === 1) {
-        return fallbackResponse.results[0];
-    }
-    return null;
+export async function getFallback(searchParameters: CrowdinSearchParametersBasic): Promise<CrowdinPhrasesResponseDataPhrase> {
+    return await getMultiplePhrases(searchParameters)
+        .then(r => r.data)
+        .then(r => {
+            if (r.found === 1) {
+                return r.phrases[0];
+            }
+            else return undefined;
+        })
 }

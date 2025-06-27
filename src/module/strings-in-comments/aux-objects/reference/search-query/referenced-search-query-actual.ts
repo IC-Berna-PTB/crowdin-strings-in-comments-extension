@@ -9,12 +9,13 @@ export class ReferencedSearchQueryActual extends ReferencedSearchQuery implement
     totalResults: number;
 
 
-    constructor(projectId: number,
+    constructor(element: HTMLElement,
+                projectId: number,
                 query: CrowdinSearchParameters,
                 originalUrl: URL,
                 results: ReferencedStringActual[],
                 totalResults: number) {
-        super(projectId, query, originalUrl);
+        super(element, projectId, query, originalUrl);
         this.results = results;
         this.totalResults = totalResults;
     }

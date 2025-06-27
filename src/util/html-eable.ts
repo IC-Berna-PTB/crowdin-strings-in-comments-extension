@@ -5,3 +5,7 @@ export interface Htmleable {
      */
     generateHtml(): HTMLElement | undefined;
 }
+
+export function isHtmleable(obj: unknown): obj is Htmleable {
+    return (<Htmleable>(<unknown>obj)).generateHtml !== undefined;
+}

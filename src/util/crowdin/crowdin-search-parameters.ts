@@ -80,7 +80,8 @@ export abstract class CrowdinSearchParameters {
         this.query = query;
     }
 
-    static fromUrl(url: URL, currentLanguageId: number): CrowdinSearchParameters {
+    static fromAnchorElement(anchorElement: HTMLAnchorElement, currentLanguageId: number): CrowdinSearchParameters {
+        const url = new URL(anchorElement.href, anchorElement.baseURI)
         const urlSearchParams = url.searchParams;
         const projectId = getProjectId(url);
         const fileId = getFileId(url);

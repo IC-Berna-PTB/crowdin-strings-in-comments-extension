@@ -1,9 +1,4 @@
-import {Htmleable} from "../../../../util/html-eable";
-
 export interface Reference {
-
+    readonly element: HTMLElement;
 }
 
-export function isHtmleable(reference: Reference): reference is Htmleable {
-    return (<Htmleable>reference).generateHtml !== undefined;
-}
