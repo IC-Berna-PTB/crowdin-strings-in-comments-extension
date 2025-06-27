@@ -40,6 +40,12 @@ export class ReferencedSearchQueryActual extends ReferencedSearchQuery implement
             }
             div.append(resultsContainer);
         }
+        div.addEventListener("mouseenter", e => {
+            this.element.style.backgroundColor = "#FFFFFF";
+        })
+        div.addEventListener("mouseleave", e => {
+            this.element.style.backgroundColor = "";
+        })
         return div;
     }
 

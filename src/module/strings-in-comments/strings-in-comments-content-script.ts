@@ -38,7 +38,7 @@ function updateCommentElementTopDown(comment: CommentWithReferences) {
 
 
 function  generateLinkList(comment: CommentWithReferences): HTMLElement {
-    return comment.references
+    const element = comment.references
         .filter(r => isHtmleable(r))
         .map(r => r.generateHtml())
         .reduce((p, c) => {
@@ -48,6 +48,8 @@ function  generateLinkList(comment: CommentWithReferences): HTMLElement {
             p.appendChild(c)
             return p;
         }, document.createElement("div"))
+    element.classList.add("csic-major-container")
+    return element;
 }
 
 
