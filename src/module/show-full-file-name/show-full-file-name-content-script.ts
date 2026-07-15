@@ -1,16 +1,19 @@
-import {elementReady} from "../../util/util";
+import {observeElementEvenIfNotReady} from "../../util/util";
 
-function reloadFileName(element: HTMLElement) {
-    let actualElement: HTMLAnchorElement = element.querySelector(".current-file-name > a")
-    if (actualElement && actualElement.dataset.csicOldHref != actualElement.href) {
-        actualElement.text = actualElement.title.replace("Translate file: ", "");
-        actualElement.dataset.csicOldHref = actualElement.href;
-    }
+function hook() {
+    observeElementEvenIfNotReady("#translation_text_container", (element: HTMLElement, disconnect) => {
+        const e = element.querySelector("#source_context_wrapper");
+        if (e === null || !(e instanceof HTMLElement)) {
+            return;
+        }
+        let actualElement: HTMLAnchorElement = element.querySelector(".current-file-name > a")
+        if (actualElement && actualElement.dataset.csicOldHref != actualElement.href) {
+            disconnect();
+            actualElement.text = actualElement.title.replace("Translate file: ", "");
+            actualElement.dataset.csicOldHref = actualElement.href;
+            hook();
+        }
+    }, true);
 }
 
-elementReady("#source_context_wrapper").then((element: HTMLElement) => {
-    reloadFileName(element);
-    new MutationObserver(() => {
-        reloadFileName(element);
-    }).observe(element, {childList: true, subtree: true});
-})
+hook();
