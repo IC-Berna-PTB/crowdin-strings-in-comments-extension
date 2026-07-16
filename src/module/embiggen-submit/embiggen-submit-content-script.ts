@@ -17,9 +17,9 @@ observeElementEvenIfNotReady("#suggest_translation", (element: HTMLButtonElement
 
 function applyOption(buttonElement: HTMLButtonElement) {
     buttonElement.style.backgroundColor = null;
-    buttonElement.querySelectorAll(".csic-submit-text")
-        .forEach(e => e.remove());
     showText().then((value) => {
+        buttonElement.querySelectorAll(".csic-submit-text")
+            .forEach(e => e.remove());
         value && buttonElement.append(createElement());
     });
     getColor(!buttonElement.disabled).then(color => {
