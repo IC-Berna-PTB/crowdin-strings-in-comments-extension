@@ -21,28 +21,27 @@ async function waitForUnlock(target_language_id: number, suggestion_id: number):
 
 const interval = setInterval(() => {
     // @ts-ignore
-    if (window.crowdin.suggestions.approve_suggestion) {
+    if (window.crowdin.editor.api.translations.approve && window.crowdin.suggestions) {
         clearInterval(interval);
         // @ts-ignore
-        const suggestions = window.crowdin.suggestions;
-        const original = suggestions.approve_suggestion;
-        suggestions.approve_suggestion = async function(suggestion_id: number, t: unknown) {
+        const translations = window.crowdin.editor.api.translations;
+        const original = translations.approve;
+        translations.approve = async function(translationId: number, suggestion_id: string, ignore: unknown, languageId: unknown) {
             const originalArguments = arguments;
-            // @ts-ignore
-            const translationId: number = suggestions.get_suggestion(suggestion_id, null, t).translation_id;
             if (!!(await requestSettings()).highlanderApproval) {
-                for (const otherSuggestion of suggestions.get_suggestions(translationId)
+                // @ts-ignore
+                for (const otherSuggestion of window.crowdin.suggestions.get_suggestions(translationId)
                     .filter((sug: any) => sug.id !== Number(suggestion_id))) {
                     for (const val of otherSuggestion.validations) {
                         // @ts-ignore
-                        suggestions.disapprove_suggestion(otherSuggestion.id, crowdin.editor.target_language.id, val.approved_by, !1, null);
+                        translations.disapprove(translationId, otherSuggestion.id, {approverId: val.approved_by, languageId: languageId });
                         // @ts-ignore
                         await waitForUnlock(crowdin.editor.target_language.id, otherSuggestion.id);
 
                     }
                 }
             }
-            original.apply(suggestions, originalArguments);
+            original.apply(translations, originalArguments);
         }
     }
 }, 500)
