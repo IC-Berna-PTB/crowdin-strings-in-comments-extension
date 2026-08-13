@@ -6,7 +6,7 @@ import {getCurrentLanguageId} from "../../apis/crowdin/crowdin-aux-functions";
 let init: CrowdinInitResponse | undefined = undefined;
 
 let currentLanguage = -1;
-
+let currentEditorView: string | null;
 $(document).ajaxSuccess((e:  JQuery.TriggeredEvent, xhr: JQuery.jqXHR, options: JQuery.AjaxSettings, data: JQuery.PlainObject) => {
     if (options.url.startsWith("/backend/editor/init")){
         const response = data as CrowdinInitResponse;
@@ -20,6 +20,11 @@ $(document).ajaxSuccess((e:  JQuery.TriggeredEvent, xhr: JQuery.jqXHR, options: 
 
 // @ts-ignore
 window.navigation.addEventListener("navigate", () => {
+    checkLanguageChange();
+    checkViewChange();
+})
+
+export function checkLanguageChange() {
     getCurrentLanguageId()
         .then(newLanguageId => {
             if (newLanguageId !== currentLanguage) {
@@ -29,7 +34,17 @@ window.navigation.addEventListener("navigate", () => {
                 currentLanguage = newLanguageId;
             }
         })
-})
+}
+
+export function checkViewChange() {
+    const searchParams = new URLSearchParams(window.location.search);
+    const newEditorView = searchParams.get("view");
+    if (newEditorView !== currentEditorView) {
+        currentEditorView = newEditorView;
+        postExtensionMessage<void>(ExtensionMessageId.EDITOR_VIEW_CHANGED, null);
+    }
+}
+
 
 listenToExtensionMessage<string>(ExtensionMessageId.NOTIFICATION_NOTICE, m => {
     // @ts-ignore

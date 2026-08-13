@@ -12,6 +12,7 @@ export enum ExtensionMessageId {
     COPY_URL_TO_CLIPBOARD = "csic-copy-url-to-clipboard",
     COPY_SLACK_FORMATTED_URL_TO_CLIPBOARD = "csic-copy-slack-formatted-url-to-clipboard",
     EDITOR_LANGUAGE_CHANGED = "csic-editor-language-changed",
+    EDITOR_VIEW_CHANGED = "csic-editor-view-changed",
     SET_SEARCH_FIELD_VALUE = "csic-set-search-field-value",
     NOTIFICATION_SUCCESS = "csic-notification-success",
     NOTIFICATION_NOTICE = "csic-notification-notice",

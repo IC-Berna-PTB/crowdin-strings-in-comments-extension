@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "version": "3.20.6",
+  "version": "3.20.8",
   "name": "Enhanced Crowdin",
   "description": "New features and QoL for Crowdin",
   "icons": {

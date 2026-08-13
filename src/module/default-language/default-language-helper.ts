@@ -1,8 +1,14 @@
 import {ExtensionSettings} from "../../common/extension-settings";
 import {CommonContentScriptHelper} from "../common/common-content-script-helper";
 import {requestSettings} from "../../common/extension-settings-client";
+import {TargetLanguage} from "../../apis/crowdin/init/target-language";
 
 export const INVALID_LANGUAGE = -1;
+export const INVALID_TARGET_LANGUAGE: TargetLanguage = {
+    id: "INVALID_LANGUAGE",
+    name: "Enhanced Crowdin invalid language",
+    internal_code: "??_??"
+};
 
 export async function getDefaultLanguageForCurrentDomain(): Promise<number> {
     return CommonContentScriptHelper.getCurrentInit()
