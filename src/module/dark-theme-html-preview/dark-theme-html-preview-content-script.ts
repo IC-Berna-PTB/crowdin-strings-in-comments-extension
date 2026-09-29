@@ -17,7 +17,7 @@ async function whenHtmlPreviewUpdated() {
     if (!iFrameDoc) {
         return;
     }
-    iFrame.contentDocument.body.classList.add("txt");
+    iFrame.contentDocument.body.classList.add("preview-code");
     for (let img of iFrame.contentDocument.getElementsByTagName("img")) {
         img.style.filter = "invert(1)";
     }
