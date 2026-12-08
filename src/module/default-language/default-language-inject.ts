@@ -76,7 +76,7 @@ function showNonDefaultLanguageMessage(currentLanguage: number, defaultLanguage:
         <button onclick="document.querySelector('#csic-settings-btn').dispatchEvent(new MouseEvent('click'))" class="btn btn-small csic-open-settings cancel-notification">⚙️ Settings</button>
     </div>
 </div>
-`, {theme: "jGrowl-notice", sticky: true});
+`, {theme: "jGrowl-notice", sticky: true, markup: "own"});
 }
 function setDefaultLanguage(language: number) {
     postExtensionMessage(ExtensionMessageId.SETTINGS_DOMAIN_DEFAULT_LANGUAGE_SET_BY_NOTIFICATION, language);
@@ -104,7 +104,7 @@ function offerDefaultLanguageSetup(currentLanguage: number) {
         <button onclick="document.querySelector('#csic-settings-btn').dispatchEvent(new MouseEvent('click'))" class="btn btn-small csic-open-settings cancel-notification">⚙️ Settings</button>
     </div>
 </div>
-    `, {theme: "jGrowl-notice", sticky: true})
+    `, {theme: "jGrowl-notice", sticky: true, markup: "own"})
     observeElementEvenIfNotReady("#csic-apply-default-language-button", (e, d) => {
         e.addEventListener("click", () => setDefaultLanguage(currentLanguage))
         d();
