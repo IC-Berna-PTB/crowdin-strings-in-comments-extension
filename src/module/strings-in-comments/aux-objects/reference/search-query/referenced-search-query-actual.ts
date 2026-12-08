@@ -58,8 +58,8 @@ export class ReferencedSearchQueryActual extends ReferencedSearchQuery implement
         let text;
         if (this.totalResults === 1) {
             text = `(Only one result!)`
-        } else if (this.totalResults > this.MAX_RESULTS) {
-            text = `(Showing first 50 of ${this.totalResults} results, click here to view all)`
+        } else if (this.totalResults >= this.MAX_RESULTS) {
+            text = `(Showing first 50 results, click here to view all)`
         } else {
             text = `(Showing all ${this.totalResults} results, click here to open in another tab)`
         }

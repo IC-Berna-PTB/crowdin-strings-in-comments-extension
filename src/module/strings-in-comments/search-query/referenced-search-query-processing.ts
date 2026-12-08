@@ -11,6 +11,6 @@ export async function processReferencedSearchQuery(referencedSearchQuery: Refere
             searchParameters,
             referencedSearchQuery.getOriginalUrl(),
             r.phrases.map(p => fromPhrasesResponseDataPhrase(p, referencedSearchQuery)),
-            r.found))
+            r.phrases.length))
 
 }
