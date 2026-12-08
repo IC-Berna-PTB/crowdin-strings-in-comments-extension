@@ -24,7 +24,7 @@ async function getSettings(): Promise<ExtensionSettings> {
     if (!extensionSettings) {
         if (typeof chrome !== 'undefined' && chrome && chrome.storage && chrome.storage.sync) {
             return await chrome.storage.sync.get(null)
-                .then(data => data as ExtensionSettings)
+                .then(data => (data as unknown) as ExtensionSettings)
                 .then(async savedSettings => {
                     if (savedSettings) {
                         extensionSettings = plainToInstance<ExtensionSettings, unknown>(ExtensionSettings, savedSettings);
