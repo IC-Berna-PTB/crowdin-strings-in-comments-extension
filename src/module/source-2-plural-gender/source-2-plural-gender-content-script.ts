@@ -1,4 +1,4 @@
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {Source2HelperModifierG} from "./Source2HelperModifierG";
 import {Source2HelperModifierP} from "./Source2HelperModifierP";
 import {Source2HelperModifierN} from "./Source2HelperModifierN";
@@ -114,7 +114,6 @@ function inject(){
     if(tokenContext === null) return;
 
     const modifiers = getModifiersFromTokenContext(tokenContext);
-//console.log("modifiers " + modifiers);
     if(modifiers === null) return;
 
     for(const modifier of modifiers){

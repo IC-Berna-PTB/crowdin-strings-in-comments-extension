@@ -8,7 +8,7 @@ let init: CrowdinInitResponse | undefined = undefined;
 let currentLanguage = -1;
 let currentEditorView: string | null;
 $(document).ajaxSuccess((e:  JQuery.TriggeredEvent, xhr: JQuery.jqXHR, options: JQuery.AjaxSettings, data: JQuery.PlainObject) => {
-    if (options.url.startsWith("/backend/editor/init")){
+    if (options.url?.startsWith("/backend/editor/init")){
         const response = data as CrowdinInitResponse;
         init = response;
         window.postMessage({
@@ -41,7 +41,7 @@ export function checkViewChange() {
     const newEditorView = searchParams.get("view");
     if (newEditorView !== currentEditorView) {
         currentEditorView = newEditorView;
-        postExtensionMessage<void>(ExtensionMessageId.EDITOR_VIEW_CHANGED, null);
+        postExtensionMessage<null>(ExtensionMessageId.EDITOR_VIEW_CHANGED, null);
     }
 }
 
@@ -64,6 +64,6 @@ listenToExtensionMessage<string>(ExtensionMessageId.NOTIFICATION_ERROR, m => {
 listenToExtensionMessage<string>(ExtensionMessageId.SET_SUGGESTION_TEXT, s => {
     // @ts-ignore
     window.crowdin.translation.setValue(s);
-    document.querySelector("#translation").dispatchEvent(new Event('input'));
+    document.querySelector("#translation")?.dispatchEvent(new Event('input'));
 })
 

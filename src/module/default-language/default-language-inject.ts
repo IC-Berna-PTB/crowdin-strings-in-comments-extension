@@ -22,7 +22,7 @@ const interval = setInterval(() => {
     // @ts-ignore
     if (!document.querySelector("#master-loader") && settings) {
         clearInterval(interval);
-        const defaultLanguage = getDefaultLanguageForDomainInSettings(settings, init.data.auth.domain);
+        const defaultLanguage = getDefaultLanguageForDomainInSettings(settings, init?.data.auth.domain ?? null);
         // @ts-ignore
         const currentLanguage = crowdin?.editor?.target_language?.id ?? null;
         if (defaultLanguage !== INVALID_LANGUAGE && currentLanguage !== defaultLanguage) {

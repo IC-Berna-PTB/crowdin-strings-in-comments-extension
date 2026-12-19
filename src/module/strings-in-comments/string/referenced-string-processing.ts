@@ -8,24 +8,18 @@ import {ReferencedSearchQuery} from "../aux-objects/reference/search-query/refer
 import {processReferencedSearchQuery} from "../search-query/referenced-search-query-processing";
 
 export async function processReferencedString(referencedString: ReferencedString): Promise<ReferencedString> {
-    return await getSinglePhrase(referencedString.getProjectId(), await getCurrentLanguageId(), referencedString.getStringId())
+    return (await getSinglePhrase(referencedString.getProjectId(), await getCurrentLanguageId(), referencedString.getStringId())
         .then(r => processExactIdResponse(r, referencedString))
         .catch(() => ifExactIdDoesntExist(referencedString))
         .then(r => r)
-        .catch((): undefined => undefined)
+        .catch((): undefined => undefined))!
 }
 
 
 function processExactIdResponse(exactIdResponse: CrowdinPhraseResponse, referencedString: ReferencedString): ReferencedStringActual | undefined {
     if (exactIdResponse.data.success) {
         const r = exactIdResponse.data;
-        return new ReferencedStringActual(referencedString.getProjectId(),
-            referencedString.getStringId(),
-            r.translation.text,
-            r.top_suggestion,
-            (r.translation_status.approved ? "approved" : (r.translation_status.translated ? "translated" : "not-translated")),
-            r.translation.key,
-            r.translation.file_path)
+        return new ReferencedStringActual(referencedString.getProjectId(), referencedString.getStringId(), r.translation.text, (r.translation_status.approved ? "approved" : (r.translation_status.translated ? "translated" : "not-translated")), r.top_suggestion, r.translation.key, r.translation.file_path)
     }
     throw new Error(`Error while processing referenced string ${JSON.stringify(referencedString)}`)
 }
@@ -33,12 +27,15 @@ function processExactIdResponse(exactIdResponse: CrowdinPhraseResponse, referenc
 async function ifExactIdDoesntExist(referencedString: ReferencedString): Promise<ReferencedStringActual> {
     const parameters = referencedString.toCrowdinSearchParametersBasic(await getCurrentLanguageId());
     if (parameters != undefined) {
-        return await getFallback(parameters);
+        return (await getFallback(parameters))!;
     }
     throw new Error("The referenced string does not have a fallback key");
 }
 
-export async function getFallback(searchParameters: CrowdinSearchParametersBasic): Promise<ReferencedStringActual> {
+export async function getFallback(searchParameters: CrowdinSearchParametersBasic | null): Promise<ReferencedStringActual | null> {
+    if (!searchParameters) {
+        return null;
+    }
     let fallbackResponse = await processReferencedSearchQuery(new ReferencedSearchQuery(searchParameters.project_id,
         searchParameters,
         searchParameters.url));

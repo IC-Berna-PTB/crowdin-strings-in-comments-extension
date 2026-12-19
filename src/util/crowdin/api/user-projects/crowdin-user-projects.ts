@@ -3,20 +3,20 @@ import {CrowdinUserProjectsResponse} from "./crowdin-user-projects-response";
 import {getFetchParams} from "../../../getFetchParams";
 
 export class CrowdinUserProjects {
-    private static userProjects: CrowdinUserProject[] = null;
+    private static userProjects?: CrowdinUserProject[] = undefined;
 
     static async getFromId(id: number): Promise<string | undefined> {
         if (!this.userProjects) {
             await this.reloadUserProjects();
         }
-        return this.userProjects.find(up => up.id === id)?.name;
+        return this.userProjects?.find(up => up.id === id)?.name;
     }
 
     static async getFromIdentifier(identifier: string): Promise<CrowdinUserProject | undefined> {
         if (!this.userProjects) {
             await this.reloadUserProjects();
         }
-        return this.userProjects.find(up => up.identifier === identifier);
+        return this.userProjects?.find(up => up.identifier === identifier);
     }
 
     public static async reloadUserProjects() {

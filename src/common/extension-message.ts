@@ -5,6 +5,12 @@ export class ExtensionMessage<T> {
     static eventHasId(e: MessageEvent<any>, id: ExtensionMessageId): boolean {
         return e.data instanceof ExtensionMessage && e.data.identifier === id;
     }
+
+
+    constructor(identifier: ExtensionMessageId, message: T) {
+        this.identifier = identifier;
+        this.message = message;
+    }
 }
 
 export enum ExtensionMessageId {
@@ -37,6 +43,7 @@ export enum ExtensionMessageId {
     SETTINGS_ALL_CONTENT_REDIRECT_CHANGED = "csic-settings-all-content-redirect-changed",
     SETTINGS_HIGHLANDER_APPROVAL_CHANGED = "csic-settings-highlander-approval-changed",
     SETTINGS_REQUESTED_BY_MODULE = "csic-settings-requested-by-module",
+    SETTINGS_GLOSSARY_CLICK_CHANGED = "csic-settings-glossary-click-changed",
     SETTINGS_EMBIGGEN_SUBMIT_CHANGED = "csic-settings-embiggen-submit-changed",
     SETTINGS_SUBMIT_COLOR_TOGGLE_CHANGED = "csic-settings-submit-color-toggle-changed",
     SETTINGS_SUBMIT_COLOR_VALUE_CHANGED = "csic-settings-submit-color-value-changed",

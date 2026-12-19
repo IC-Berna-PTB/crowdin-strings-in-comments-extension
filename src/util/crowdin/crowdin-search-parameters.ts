@@ -68,16 +68,17 @@ export abstract class CrowdinSearchParameters {
     file_id: number | "all"
     page: number
     query: string
-    custom_filter: CustomFilter
+    custom_filter?: CustomFilter
 
 
-    constructor(filter: CrowdinSearchQueryType, project_id: number, file_id: number | "all", target_language_id: number, page: number, query: string) {
+    constructor(filter: CrowdinSearchQueryType, project_id: number, file_id: number | null | "all", target_language_id: number, page: number, query: string | null, custom_filter: CustomFilter | undefined = undefined) {
         this.filter = filter;
         this.project_id = project_id;
         this.target_language_id = target_language_id;
-        this.file_id = file_id;
+        this.file_id = file_id ?? "all";
         this.page = page;
-        this.query = query;
+        this.query = query ?? "";
+        this.custom_filter = custom_filter;
     }
 
     static async fromUrl(url: URL, currentLanguageId: number): Promise<CrowdinSearchParameters> {
@@ -100,13 +101,13 @@ export abstract class CrowdinSearchParameters {
 
 export class CrowdinSearchParametersBasic extends CrowdinSearchParameters {
 
-    private search_option: number
+    private search_option: number = 0
     search_strict = false //  Called "Exact match" in the web UI
     search_full_match = false // Called "Match whole phrase" in the web UI
     case_sensitive = false // Called "Match case" in the web UI
     custom_filter = new CustomFilter()
     set search_scope(search_scope: CrowdinSearchScope) {
-        this.search_option = crowdinSearchScopeToOption.get(search_scope)
+        this.search_option = crowdinSearchScopeToOption.get(search_scope) ?? 0
     }
 
     get url(): URL {
@@ -120,11 +121,11 @@ export class CrowdinSearchParametersBasic extends CrowdinSearchParameters {
     }
 
     static generateFromSearchParams(params: URLSearchParams, projectId: number, fileId: number | "all", targetLanguageId: number, query: string): CrowdinSearchParametersBasic {
-        const result = new CrowdinSearchParametersBasic(+params.get("value"), projectId, fileId, targetLanguageId, 1, query);
+        const result = new CrowdinSearchParametersBasic(+(params.get("value") ?? 0), projectId, fileId, targetLanguageId, 1, query);
         result.search_scope = params.get("search_scope") as CrowdinSearchScope ?? "everything";
-        result.case_sensitive = +params.get("case_sensitive") !== 0;
-        result.search_full_match = +params.get("search_full_match") !== 0;
-        result.search_strict = +params.get("search_strict") !== 0;
+        result.case_sensitive = +(params.get("case_sensitive") ?? 0) !== 0;
+        result.search_full_match = +(params.get("search_full_match") ?? 0) !== 0;
+        result.search_strict = +(params.get("search_strict") ?? 0) !== 0;
         return result;
     }
 }
@@ -171,42 +172,42 @@ type CrowdinVoteFilter = "votes_greater_than" | "votes_less_than";
 export class CrowdinSearchParametersAdvanced extends CrowdinSearchParameters {
 
 
-    constructor(project_id: number, file_id: number | "all", target_language_id: number, page: number, query: string) {
+    constructor(project_id: number, file_id: number | "all" | null, target_language_id: number, page: number, query: string) {
         super(CrowdinSearchQueryType.ADVANCED_FILTERING, project_id, file_id, target_language_id, page, query);
     }
 
     custom_filter = new CustomFilterAdvanced()
 
-    static generateFromSearchParams(params: URLSearchParams, projectId: number, fileId: "all" | number, targetLanguageId: number, query: string): CrowdinSearchParametersAdvanced {
+    static generateFromSearchParams(params: URLSearchParams, projectId: number, fileId: number | "all" | null, targetLanguageId: number, query: string): CrowdinSearchParametersAdvanced {
         const result = new CrowdinSearchParametersAdvanced(projectId, fileId, targetLanguageId, 1, query);
-        result.custom_filter.added_from = params.get("added_from")
-        result.custom_filter.added_to = params.get("added_to")
-        result.custom_filter.updated_from = params.get("updated_from")
-        result.custom_filter.updated_to = params.get("updated_to")
-        result.custom_filter.changed_from = params.get("changed_from")
-        result.custom_filter.changed_to = params.get("changed_to")
+        result.custom_filter.added_from = params.get("added_from") ?? undefined;
+        result.custom_filter.added_to = params.get("added_to") ?? undefined;
+        result.custom_filter.updated_from = params.get("updated_from") ?? undefined;
+        result.custom_filter.updated_to = params.get("updated_to") ?? undefined;
+        result.custom_filter.changed_from = params.get("changed_from") ?? undefined;
+        result.custom_filter.changed_to = params.get("changed_to") ?? undefined;
 
-        result.custom_filter.verbal_expression_scope = params.get("verbal_expression_scope") as CrowdinSearchScope
-        result.custom_filter.verbal_expression = params.get("verbal_expression")
+        result.custom_filter.verbal_expression_scope = (params.get("verbal_expression_scope") ?? undefined) as CrowdinSearchScope | undefined;
+        result.custom_filter.verbal_expression = params.get("verbal_expression") ?? undefined;
 
-        result.custom_filter.translations = params.get("translations") as CrowdinTranslationFilter
-        result.custom_filter.approvals = params.get("approvals") as CrowdinApprovalFilter
-        result.custom_filter.approvals_count_select = params.get("approvals_count_select") as CrowdinApprovalCountSelectFilter
-        result.custom_filter.approvals_count = +params.get("approvals_count")
-        result.custom_filter.tm_and_mt = params.get("tm_and_mt") as CrowdinTmAndMtFilter
-        result.custom_filter.pre_translation = params.get("pre_translation") as CrowdinPreTranslationFilter
-        result.custom_filter.comments = params.get("comments") as CrowdinCommentsFilter
-        result.custom_filter.screenshots = params.get("screenshots") as CrowdinScreenshotsFilter
-        result.custom_filter.qa_issues = params.get("qa_issues") as CrowdinSearchScope
-        result.custom_filter.string_type = params.get("string_type") as CrowdinStringTypeFilter
-        result.custom_filter.votes = params.get("votes") as CrowdinVoteFilter
-        result.custom_filter.votes_count = +params.get("votes_count")
-        result.custom_filter.translated_by_user = params.get("translated_by_user")
-        result.custom_filter.not_translated_by_user = params.get("not_translated_by_user")
-        result.custom_filter.approved_by_user = params.get("approved_by_user")
-        result.custom_filter.not_approved_by_user = params.get("not_approved_by_user")
-        result.custom_filter.sort_method = +params.get("sort_method") as CrowdinSortMethod
-        result.custom_filter.sort_ascending = +params.get("sort_ascending") !== 0
+        result.custom_filter.translations = (params.get("translations") ?? undefined) as CrowdinTranslationFilter
+        result.custom_filter.approvals = (params.get("approvals") ?? undefined) as CrowdinApprovalFilter | undefined;
+        result.custom_filter.approvals_count_select = (params.get("approvals_count_select") ?? undefined) as CrowdinApprovalCountSelectFilter | undefined;
+        result.custom_filter.approvals_count = +(params.get("approvals_count") ?? 0);
+        result.custom_filter.tm_and_mt = (params.get("tm_and_mt") ?? undefined) as CrowdinTmAndMtFilter | undefined;
+        result.custom_filter.pre_translation = (params.get("pre_translation") ?? undefined) as CrowdinPreTranslationFilter | undefined;
+        result.custom_filter.comments = (params.get("comments") ?? undefined) as CrowdinCommentsFilter | undefined;
+        result.custom_filter.screenshots = (params.get("screenshots") ?? undefined) as CrowdinScreenshotsFilter | undefined;
+        result.custom_filter.qa_issues = (params.get("qa_issues") ?? undefined) as CrowdinSearchScope | undefined;
+        result.custom_filter.string_type = (params.get("string_type") ?? undefined) as CrowdinStringTypeFilter | undefined;
+        result.custom_filter.votes = (params.get("votes") ?? undefined) as CrowdinVoteFilter | undefined;
+        result.custom_filter.votes_count = +(params.get("votes_count") ?? 0)
+        result.custom_filter.translated_by_user = params.get("translated_by_user") ?? undefined;
+        result.custom_filter.not_translated_by_user = params.get("not_translated_by_user") ?? undefined;
+        result.custom_filter.approved_by_user = params.get("approved_by_user") ?? undefined;
+        result.custom_filter.not_approved_by_user = params.get("not_approved_by_user") ?? undefined;
+        result.custom_filter.sort_method = +(params.get("sort_method") ?? 0) as CrowdinSortMethod;
+        result.custom_filter.sort_ascending = +(params.get("sort_ascending") ?? 0) !== 0;
         return result;
     }
 }
@@ -220,8 +221,8 @@ export class CrowdinSearchParametersCroQL extends CrowdinSearchParameters {
 
     static generateFromSearchParams(params: URLSearchParams, projectId: number, fileId: "all" | number, targetLanguageId: number, query: string): CrowdinSearchParametersCroQL {
         const result = new CrowdinSearchParametersCroQL(projectId, fileId, targetLanguageId, 1, query);
-        result.custom_filter.croql_expression = params.get("croql_expression")
-        result.custom_filter.ai_query = params.get("ai_query")
+        result.custom_filter.croql_expression = params.get("croql_expression") ?? undefined;
+        result.custom_filter.ai_query = params.get("ai_query") ?? undefined;
         return result;
     }
 }

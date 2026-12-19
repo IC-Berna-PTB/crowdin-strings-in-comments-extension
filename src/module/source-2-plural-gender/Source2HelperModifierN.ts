@@ -1,4 +1,4 @@
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {Source2HelperAbstract} from "./Source2HelperAbstract";
 import {
 	createPluginEditorEnhancementContainer,
@@ -59,7 +59,7 @@ export class Source2HelperModifierN extends Source2HelperAbstract {
 		
 		
 		let $suggestionGenderSelection = $('#suggestionGenderSelection');
-		$.each(langDef.get(langPair).genders, function(key, value){
+		$.each(langDef.get(langPair)!.genders, function(key, value){
 			$suggestionGenderSelection.append(`<option value="${value}">${getGenderName(value)}</option>`);
 		});
 		$suggestionGenderSelection.on('input', function(){$this.syncToSuggestion.call($this);}).on('input', function(){$this.validate.call($this);});
@@ -79,10 +79,10 @@ export class Source2HelperModifierN extends Source2HelperAbstract {
 		let genderSenderSelect = $('#suggestionGenderSelection');
 		let genderSenderTextArea = $('#suggestionGenderSenderText');
 		
-		let genderMatch = translationTextArea.val().toString().match(/#\|(\w+)\|#(.*)/);
+		let genderMatch = translationTextArea.val()!.toString().match(/#\|(\w+)\|#(.*)/);
 		if(!this.languageUsesGenders || genderMatch === null){
 			genderSenderSelect.val('none');
-			genderSenderTextArea.val(translationTextArea.val());
+			genderSenderTextArea.val(translationTextArea.val()!);
 		}else{
 			let gender = genderMatch[1];
 			genderSenderSelect.val(gender);
@@ -120,7 +120,7 @@ export class Source2HelperModifierN extends Source2HelperAbstract {
 		const pattern = /#\|(\w+)\|#(.*?)(?=#\|(\w+)\|#|$)/g;
 		let genderTagsDetected = [];
 		let match;
-		while ((match = pattern.exec(translationTextArea.val().toString())) !== null) {
+		while ((match = pattern.exec(translationTextArea.val()!.toString())) !== null) {
 			genderTagsDetected.push(match[1]);
 		}
 
@@ -139,7 +139,7 @@ export class Source2HelperModifierN extends Source2HelperAbstract {
 			// invalid gender tag
 			new Set(genderTagsDetected);
 			genderTagsDetected.forEach(genderTag => {
-				if(!langDef.get(langPair).genders.includes(genderTag)){
+				if(!langDef.get(langPair)!.genders.includes(genderTag)){
 					errors.push(`Warning: Invalid gender tag detected: <code>#|${genderTag}|#</code>`);
 				}
 			});

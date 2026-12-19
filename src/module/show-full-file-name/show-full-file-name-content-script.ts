@@ -6,7 +6,7 @@ function hook() {
         if (e === null || !(e instanceof HTMLElement)) {
             return;
         }
-        let actualElement: HTMLAnchorElement = element.querySelector(".current-file-name > a")
+        let actualElement: HTMLAnchorElement | null = element.querySelector(".current-file-name > a")
         if (actualElement && actualElement.dataset.csicOldHref != actualElement.href) {
             disconnect();
             actualElement.text = actualElement.title.replace("Translate file: ", "");

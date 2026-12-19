@@ -1,4 +1,4 @@
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {Source2HelperAbstract} from "./Source2HelperAbstract";
 import {langDef} from "./langDef";
 import {
@@ -49,7 +49,7 @@ export class Source2HelperModifierP extends Source2HelperAbstract {
 			</div>
 		`);
 		let $source2helperContent = $('#source2helperContent');
-		$.each(langDef.get(langPair).plurals, function(key, value){
+		$.each(langDef.get(langPair)!.plurals, function(key, value){
 			$source2helperContent.append(`<p><label for="suggestionPluralization${key}"><b>Pluralization Form ${key}:</b> <i>${value}</i></label></p>`);
 			$source2helperContent.append(`<textarea id="suggestionPluralization${key}" class="suggestionPluralization" data-plural="${key}">${translationTextArea.val()}</textarea>`).on('input', function(){$this.syncToSuggestion.call($this);}).on('input', function(){$this.validate.call($this);});
 		});
@@ -67,10 +67,10 @@ export class Source2HelperModifierP extends Source2HelperAbstract {
 		let pathSplit = window.location.pathname.split('/');
 		let langPair = pathSplit[4]; // e.g. "en-de"
 		let translationTextArea = getCrowdinTranslationTextArea();
-		let suggestionText = translationTextArea.val().toString();
+		let suggestionText = translationTextArea.val()!.toString();
 		let suggestionTextSplit = suggestionText.split('#|#');
 
-		$.each(langDef.get(langPair).plurals, function(key){
+		$.each(langDef.get(langPair)!.plurals, function(key){
 			let pluralTextNew = suggestionTextSplit[key] || '';
 			$('#suggestionPluralization' + key).val(pluralTextNew);
 		});
@@ -100,8 +100,8 @@ export class Source2HelperModifierP extends Source2HelperAbstract {
 		let errors = [];
 		
 		// count pluralization splitters
-		let splittersFound = (translationTextArea.val().toString().match(/#\|#/g) || []).length;
-		let splittersExpected = langDef.get(langPair).plurals.length - 1;
+		let splittersFound = (translationTextArea.val()!.toString().match(/#\|#/g) || []).length;
+		let splittersExpected = langDef.get(langPair)!.plurals.length - 1;
 		if(splittersFound != splittersExpected){
 			errors.push(`Warning: Number of pluralization splitters (<code>#|#</code>) does not match expectation. Expected ${splittersExpected}, but found ${splittersFound}`);
 		}
@@ -117,7 +117,7 @@ export class Source2HelperModifierP extends Source2HelperAbstract {
 					if(modifier[0] == 'p'){
 						if(modifier.length > 1){
 							const modifierVariablesRx = /\{(.*?)[:}]/g;
-							let matches = [];
+							let matches: RegExpExecArray | null;
 							while(matches = modifierVariablesRx.exec(modifier)){
 								modifierVariables.push(matches[1]);
 							}

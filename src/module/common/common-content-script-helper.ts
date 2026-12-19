@@ -12,11 +12,11 @@ export class CommonContentScriptHelper {
     }
 
     static async getCurrentInit(): Promise<CrowdinInitResponse> {
-        if (!CommonContentScriptHelper.currentInit) {
-            await getInit(getCurrentLanguagePair())
-                .then(r => this.currentInit = r);
+        let init = CommonContentScriptHelper.currentInit;
+        if (!init) {
+            init = CommonContentScriptHelper.currentInit = await getInit(getCurrentLanguagePair());
         }
-        return this.currentInit;
+        return init;
     }
 
 }

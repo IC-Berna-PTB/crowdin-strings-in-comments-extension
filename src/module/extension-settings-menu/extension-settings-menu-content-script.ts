@@ -23,6 +23,15 @@ class SettingParameters {
     helpText?: string
     setting: (settings: ExtensionSettings) => boolean;
     messageId: ExtensionMessageId;
+
+
+    constructor(id: string, label: string, helpText: string, setting: (settings: ExtensionSettings) => boolean, messageId: ExtensionMessageId) {
+        this.id = id;
+        this.label = label;
+        this.helpText = helpText;
+        this.setting = setting;
+        this.messageId = messageId;
+    }
 }
 
 class CommonMenu {
@@ -37,7 +46,7 @@ class CommonMenu {
 
             let dialogBody = dialog.querySelector("#csic-settings-dialog-body");
             const clickBehavior = CommonMenu.createClickBehaviorSetting();
-            dialogBody.appendChild(clickBehavior);
+            dialogBody?.appendChild(clickBehavior);
 
             const preventPreFilter = CommonMenu.createCheckboxSetting({
                 id: "csic-setting-prevent-pre-filter",
@@ -47,7 +56,7 @@ class CommonMenu {
                 messageId: ExtensionMessageId.SETTINGS_PREVENT_PRE_FILTERS_CHANGED,
                 setting: (settings: ExtensionSettings) => !!settings.preventPreFilter
             });
-            dialogBody.appendChild(preventPreFilter);
+            dialogBody?.appendChild(preventPreFilter);
 
             const darkThemeHtmlPreview = CommonMenu.createCheckboxSetting({
                 id: "csic-setting-dark-theme-html-preview",
@@ -56,7 +65,7 @@ class CommonMenu {
                 messageId: ExtensionMessageId.SETTINGS_DARK_THEME_HTML_PREVIEW_CHANGED,
                 setting: (settings: ExtensionSettings) => !!settings.darkThemeHtml
             });
-            dialogBody.appendChild(darkThemeHtmlPreview);
+            dialogBody?.appendChild(darkThemeHtmlPreview);
 
             const allContentRedirect = CommonMenu.createCheckboxSetting({
                 id: "csic-setting-all-content-redirect",
@@ -64,10 +73,10 @@ class CommonMenu {
                 messageId: ExtensionMessageId.SETTINGS_ALL_CONTENT_REDIRECT_CHANGED,
                 setting: (es) => !!es.allContentRedirect
             });
-            dialogBody.appendChild(allContentRedirect);
+            dialogBody?.appendChild(allContentRedirect);
 
             CommonMenu.createDefaultLanguageSetting()
-                .then(l => dialogBody.prepend(l))
+                .then(l => dialogBody?.prepend(l))
 
             const highlanderApproval = CommonMenu.createCheckboxSetting({
                 id: "csic-setting-highlander-approval",
@@ -76,7 +85,16 @@ class CommonMenu {
                 messageId: ExtensionMessageId.SETTINGS_HIGHLANDER_APPROVAL_CHANGED,
                 setting: (es) => !!es.highlanderApproval
             });
-            dialogBody.appendChild(highlanderApproval);
+            dialogBody?.appendChild(highlanderApproval);
+
+            const glossaryClick = CommonMenu.createCheckboxSetting({
+                id: "csic-settings-glossary-click",
+                label: "Keep click on glossary terms active",
+                helpText: "Disable to make clicks on glossary terms not do anything.",
+                messageId: ExtensionMessageId.SETTINGS_GLOSSARY_CLICK_CHANGED,
+                setting: (es: ExtensionSettings) => !!es.glossaryClick
+            });
+            dialogBody?.appendChild(glossaryClick);
 
             const embiggenSubmit = CommonMenu.createCheckboxSetting({
                 id: "csic-setting-embiggen-submit",
@@ -84,7 +102,7 @@ class CommonMenu {
                 messageId: ExtensionMessageId.SETTINGS_EMBIGGEN_SUBMIT_CHANGED,
                 setting: (es) => !!es.embiggenSubmit
             })
-            dialogBody.appendChild(embiggenSubmit);
+            dialogBody?.appendChild(embiggenSubmit);
 
             const submitColorToggle = CommonMenu.createCheckboxSetting({
                 id: "csic-setting-submit-color-toggle",
@@ -93,13 +111,13 @@ class CommonMenu {
                 messageId: ExtensionMessageId.SETTINGS_SUBMIT_COLOR_TOGGLE_CHANGED,
                 setting: (settings: ExtensionSettings) => !!settings.submitColorEnabled
             })
-            dialogBody.appendChild(submitColorToggle);
+            dialogBody?.appendChild(submitColorToggle);
 
             const submitColorValue = CommonMenu.createSubmitColorValueSetting();
-            dialogBody.appendChild(submitColorValue);
+            dialogBody?.appendChild(submitColorValue);
 
             const submitDisabledColorValue = CommonMenu.createSubmitDisabledColorValueSetting();
-            dialogBody.appendChild(submitDisabledColorValue);
+            dialogBody?.appendChild(submitDisabledColorValue);
 
             const buttonFooter = CommonMenu.createDialogButtonFooterElement();
             dialog.append(buttonFooter);
@@ -263,7 +281,7 @@ class CommonMenu {
             }
             postMessage({
                 identifier: ExtensionMessageId.SETTINGS_CLICK_BEHAVIOR_CHANGED,
-                message: selectedOptionValue.id
+                message: selectedOptionValue!.id
             } as ExtensionMessage<number>)
         })
 
@@ -302,7 +320,7 @@ class CommonMenu {
         select.append(noneOption);
 
         for (const l1 of (await CommonContentScriptHelper.getCurrentInit())
-            .data.init_editor.project.target_languages
+            .data.init_editor.project!.target_languages
             .map(async l => {
                 const option = document.createElement("option");
                 option.value = l.id;

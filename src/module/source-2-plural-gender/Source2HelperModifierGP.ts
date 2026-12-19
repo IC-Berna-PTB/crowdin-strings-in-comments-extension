@@ -1,4 +1,4 @@
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {Source2HelperAbstract} from "./Source2HelperAbstract";
 import {langDef} from "./langDef";
 import {
@@ -51,9 +51,9 @@ export class Source2HelperModifierGP extends Source2HelperAbstract {
 			</div>
 		`);
 		let $source2helperContent = $('#source2helperContent');
-		$.each(langDef.get(langPair).plurals, function(pKey, pValue){
+		$.each(langDef.get(langPair)!.plurals, function(pKey, pValue){
 			if($this.languageUsesGenders){
-				$.each(langDef.get(langPair).genders, function(gKey, gValue){
+				$.each(langDef.get(langPair)!.genders, function(gKey, gValue){
 					$source2helperContent.append(`<p><label for="suggestionPluralization${pKey}_${gValue}"><b>${getGenderName(gValue)} + Pluralization Form ${pKey}:</b> <i>${pValue}</i></label></p>`);
 					$source2helperContent.append(`<textarea id="suggestionPluralization${pKey}_${gValue}" class="suggestionPluralization" data-plural="${pKey}" data-gender="${gValue}">${translationTextArea.val()}</textarea>`).on('input', function(){$this.syncToSuggestion.call($this);}).on('input', function(){$this.validate.call($this);});
 				});
@@ -76,24 +76,24 @@ export class Source2HelperModifierGP extends Source2HelperAbstract {
 		let pathSplit = window.location.pathname.split('/');
 		let langPair = pathSplit[4]; // e.g. "en-de"
 		let translationTextArea = getCrowdinTranslationTextArea();
-		let suggestionText = translationTextArea.val().toString();
+		let suggestionText = translationTextArea.val()!.toString();
 		
 		if(this.languageUsesGenders){
 			// regex the suggestion text
 			const pattern = /#\|(\w+)\|#(.*?)(?=#\|(\w+)\|#|$)/g;
-			let matches: Map<string, string[]> = new Map(); // two dimensional array, first key gender (eg "m"), second key pluralization key (eg "0")
+			let matches: Map<string, string[]> = new Map(); // two-dimensional array, first key gender (eg "m"), second key pluralization key (eg "0")
 			let match;
 			while ((match = pattern.exec(suggestionText)) !== null) {
 				if(!matches.has(match[1])) {
 					matches.set(match[1], []);
 				}
-				matches.get(match[1]).push(match[2]);
+				matches.get(match[1])!.push(match[2]);
 			}
 					
-			$.each(langDef.get(langPair).plurals, function(pKey){
-				$.each(langDef.get(langPair).genders, function(_gKey, gValue){
-					if(matches.has(gValue) != null && matches.get(gValue).length > 0){
-						let newValue = matches.get(gValue)[pKey];
+			$.each(langDef.get(langPair)!.plurals, function(pKey){
+				$.each(langDef.get(langPair)!.genders, function(_gKey, gValue){
+					if(matches.has(gValue) != null && matches.get(gValue)!.length > 0){
+						let newValue = matches.get(gValue)![pKey];
 						$('#suggestionPluralization' + pKey + '_' + gValue).val(newValue);
 					}
 				});
@@ -101,7 +101,7 @@ export class Source2HelperModifierGP extends Source2HelperAbstract {
 		}else{
 			let suggestionTextSplit = suggestionText.split('#|#');
 
-			$.each(langDef.get(langPair).plurals, function(key){
+			$.each(langDef.get(langPair)!.plurals, function(key){
 				let pluralTextNew = suggestionTextSplit[key] || '';
 				$('#suggestionPluralization' + key).val(pluralTextNew);
 			});
@@ -140,15 +140,15 @@ export class Source2HelperModifierGP extends Source2HelperAbstract {
 		const pattern = /#\|(\w+)\|#(.*?)(?=#\|(\w+)\|#|$)/g;
 		let genderTagsDetected = [];
 		let match;
-		while ((match = pattern.exec(translationTextArea.val().toString())) !== null) {
+		while ((match = pattern.exec(translationTextArea.val()!.toString())) !== null) {
 			genderTagsDetected.push(match[1]);
 		}
 		
 		if(this.languageUsesGenders){
 			// invalid count of gender tags
-			$.each(langDef.get(langPair).genders, function(key, value){
+			$.each(langDef.get(langPair)!.genders, function(key, value){
 				let genderTagCount = genderTagsDetected.filter(x => x==value).length;
-				let expectedGenderTagCount = langDef.get(langPair).plurals.length;
+				let expectedGenderTagCount = langDef.get(langPair)!.plurals.length;
 				if(genderTagCount != expectedGenderTagCount){
 					errors.push(`Warning: Invalid number of gender tags for ${getGenderName(value)} (<code>#|${value}|#</code>). Expected it ${expectedGenderTagCount} times, but found it ${genderTagCount} times`);
 					return false;
@@ -158,7 +158,7 @@ export class Source2HelperModifierGP extends Source2HelperAbstract {
 			// invalid gender tag
 			new Set(genderTagsDetected);
 			genderTagsDetected.forEach(genderTag => {
-				if(!langDef.get(langPair).genders.includes(genderTag)){
+				if(!langDef.get(langPair)!.genders.includes(genderTag)){
 					errors.push(`Warning: Invalid gender tag detected: <code>#|${genderTag}|#</code>`);
 				}
 			});
@@ -171,8 +171,8 @@ export class Source2HelperModifierGP extends Source2HelperAbstract {
 
 			// invalid count of pluralization splitters
 			if(this.languageUsesPlurals){
-				let splittersFound = (translationTextArea.val().toString().match(/#\|#/g) || []).length;
-				let splittersExpected = langDef.get(langPair).plurals.length - 1;
+				let splittersFound = (translationTextArea.val()!.toString().match(/#\|#/g) || []).length;
+				let splittersExpected = langDef.get(langPair)!.plurals.length - 1;
 				if(splittersFound != splittersExpected){
 					errors.push(`Warning: Number of pluralization splitters (<code>#|#</code>) does not match expectation. Expected ${splittersExpected}, but found ${splittersFound}`);
 				}
@@ -190,7 +190,7 @@ export class Source2HelperModifierGP extends Source2HelperAbstract {
 					if(modifier[0] == 'p'){
 						if(modifier.length > 1){
 							const modifierVariablesRx = /\{(.*?)[:}]/g;
-							let matches = [];
+							let matches: RegExpExecArray | null;
 							while(matches = modifierVariablesRx.exec(modifier)){
 								modifierVariables.push(matches[1]);
 							}

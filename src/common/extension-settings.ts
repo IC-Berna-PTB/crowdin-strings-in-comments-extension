@@ -12,6 +12,7 @@ export class ExtensionSettings {
     submitColorEnabled: BooleanishNumber = 0;
     submitColorValue?: string = undefined;
     submitDisabledColorValue?: string = undefined;
+    glossaryClick: BooleanishNumber = 1;
 }
 
 export type BooleanishNumber = 0 | 1;

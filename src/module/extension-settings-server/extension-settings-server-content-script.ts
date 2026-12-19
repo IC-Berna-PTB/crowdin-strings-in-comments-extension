@@ -33,8 +33,8 @@ async function getSettings(): Promise<ExtensionSettings> {
                         extensionSettings = new ExtensionSettings();
                         await chrome.storage.sync.set(extensionSettings);
                     }
-                })
-                .then(() => extensionSettings)
+                    return extensionSettings;
+                });
         } else {
             return new ExtensionSettings();
         }
@@ -78,6 +78,11 @@ listenToBooleanSettingChange(ExtensionMessageId.SETTINGS_ALL_CONTENT_REDIRECT_CH
 
 listenToBooleanSettingChange(ExtensionMessageId.SETTINGS_HIGHLANDER_APPROVAL_CHANGED, (no, s) => {
     s.highlanderApproval = no;
+    return s;
+})
+
+listenToBooleanSettingChange(ExtensionMessageId.SETTINGS_GLOSSARY_CLICK_CHANGED, (no, s) => {
+    s.glossaryClick = no;
     return s;
 })
 

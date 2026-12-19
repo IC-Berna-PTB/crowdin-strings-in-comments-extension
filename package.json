@@ -1,7 +1,7 @@
 {
   "name": "enhanced-crowdin",
   "private": true,
-  "version": "3.20.11",
+  "version": "3.21.0",
   "author": "Bernardo Lopes (Berna)",
   "scripts": {
     "compile-css": "npx sass src/module/source-2-message-format-alert/style.scss:dist/css/source-2-message-format-alert.css src/module/strings-in-comments/style.scss:dist/css/strings-in-comments.css src/module/source-2-plural-gender/style.scss:dist/css/source-2-plural-gender.css src/module/extension-settings-menu/style.scss:dist/css/common-menu.css src/module/prevent-key-copy/style.scss:dist/css/prevent-key-copy.css",
@@ -11,20 +11,20 @@
     "package": "rm -rf dist/** && npm run build && cp src/manifest.json dist/manifest.json && zip -j dist/extension.zip dist/**"
   },
   "devDependencies": {
-    "@types/chrome": "^0.1.4",
-    "copy-webpack-plugin": "^13.0.1",
-    "sass": "^1.91.0",
-    "ts-loader": "^9.5.4",
-    "typescript": "^5.9.2",
-    "web-ext-plugin": "^2.12.0",
-    "webpack": "^5.105.4",
-    "webpack-cli": "^6.0.1",
+    "@types/chrome": "^0.3.10",
+    "copy-webpack-plugin": "^14.0.0",
+    "sass": "^2.2.0",
+    "ts-loader": "^10.0.0",
+    "typescript": "^7.1.2",
+    "web-ext-plugin": "^2.13.0",
+    "webpack": "^5.114.1",
+    "webpack-cli": "^7.3.3",
     "webpack-userscript": "^3.2.3"
   },
   "dependencies": {
-    "@types/jquery": "^3.5.33",
+    "@types/jquery": "^4.0.1",
     "class-transformer": "^0.5.1",
-    "jquery": "^3.7.1",
-    "query-string": "^9.2.2"
+    "jquery": "^4.1.0",
+    "query-string": "^10.0.1"
   }
 }

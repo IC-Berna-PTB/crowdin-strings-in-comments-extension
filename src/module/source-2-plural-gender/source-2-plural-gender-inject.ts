@@ -37,7 +37,7 @@ const runHotkeyActionInterval = setInterval(() => {
         } else {
             // @ts-ignore
             originalFunction.apply(window.crowdin.hotkeys, [shortcutId, b, c]);
-            translationElement.dispatchEvent(new Event('input'));
+            translationElement?.dispatchEvent(new Event('input'));
         }
     }
 })
@@ -49,10 +49,6 @@ const runSetValueActionInterval = setInterval(() => {
     }
     clearInterval(runSetValueActionInterval);
 
-    document.querySelector("#translation").addEventListener("focus", (ev) => {
-        console.log(ev);
-    })
-
     // @ts-ignore
     const originalSet = window.crowdin.translation.setValue;
     // @ts-ignore
@@ -61,12 +57,12 @@ const runSetValueActionInterval = setInterval(() => {
     window.crowdin.translation.setValue = (value) => {
         // @ts-ignore
         originalSet.apply(window.crowdin.translation, [value])
-        document.querySelector("#translation").dispatchEvent(new Event('input'));
+        document.querySelector("#translation")?.dispatchEvent(new Event('input'));
     }
     // @ts-ignore
     window.crowdin.translation.insertValue = (value) => {
         // @ts-ignore
         originalInsert.apply(window.crowdin.translation, [value])
-        document.querySelector("#translation").dispatchEvent(new Event('input'));
+        document.querySelector("#translation")?.dispatchEvent(new Event('input'));
     }
 })

@@ -16,14 +16,14 @@ observeElementEvenIfNotReady("#suggest_translation", (element: HTMLButtonElement
 }, true);
 
 function applyOption(buttonElement: HTMLButtonElement) {
-    buttonElement.style.backgroundColor = null;
+    buttonElement.style.backgroundColor = "";
     showText().then((value) => {
         buttonElement.querySelectorAll(".csic-submit-text")
             .forEach(e => e.remove());
         value && buttonElement.append(createElement());
     });
     getColor(!buttonElement.disabled).then(color => {
-        buttonElement.style.backgroundColor = color;
+        buttonElement.style.backgroundColor = color ?? "";
     })
 }
 

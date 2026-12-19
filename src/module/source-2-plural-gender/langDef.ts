@@ -1,6 +1,6 @@
 export class LanguageDefinition {
-    genders: string[]
-    plurals: string[]
+    genders: string[] = []
+    plurals: string[] = []
 }
 
 export let langDef: Map<string, LanguageDefinition> = new Map()

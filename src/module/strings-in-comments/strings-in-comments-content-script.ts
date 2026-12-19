@@ -18,15 +18,15 @@ import {ReferencedCsHighlightReel} from "./aux-objects/reference/cs-highlight-re
 
 function setupCommentElementTopDown(comment: CommentWithReferences) {
     if (comment.references.length === 0) {
-        const textElement = document.querySelector(comment.elementId).querySelector("span.comment-item-text");
-        textElement.querySelectorAll(".csic-container").forEach(c => c.remove());
+        const textElement = document.querySelector(comment.elementId)?.querySelector("span.comment-item-text");
+        textElement?.querySelectorAll(".csic-container").forEach(c => c.remove());
         return;
     }
     updateCommentElementTopDown(comment);
 }
 function updateCommentElementTopDown(comment: CommentWithReferences) {
-    const textElement = document.querySelector(comment.elementId).querySelector("span.comment-item-text")
-    if (textElement === null) {
+    const textElement = document.querySelector(comment.elementId)?.querySelector("span.comment-item-text")
+    if (!textElement) {
         return;
     }
     let containerElement = textElement.querySelector(".csic-container");
@@ -43,17 +43,20 @@ function updateCommentElementTopDown(comment: CommentWithReferences) {
 }
 
 
-function  generateLinkList(comment: CommentWithReferences): HTMLElement {
+function generateLinkList(comment: CommentWithReferences): HTMLElement {
+    let div = document.createElement("div");
     return comment.references
         .filter(r => isHtmleable(r))
         .map(r => r.generateHtml())
         .reduce((p, c) => {
-            if (p.innerText.trim().length !== 0) {
-                p.appendChild(document.createElement("br"))
+            if (c) {
+                if (p?.innerText.trim().length !== 0) {
+                    p?.appendChild(document.createElement("br"))
+                }
+                p?.appendChild(c);
             }
-            p.appendChild(c)
             return p;
-        }, document.createElement("div"))
+        }, div) ?? div;
 }
 
 
@@ -125,7 +128,7 @@ function urlHasExactStringId(url: URL) {
 }
 
 function urlIsForAdvancedOrCroQLFiltering(url: URL): boolean {
-    const value = parseInt(url.searchParams.get("value"));
+    const value = parseInt(url?.searchParams?.get("value") ?? "0");
     if (urlHasExactStringId(url)) {
         return false;
     }
@@ -167,16 +170,16 @@ async function getTranslations(comment: CommentWithReferences): Promise<CommentW
 function hookDeleteButtons(element: HTMLElement) {
     Array.from(element.querySelectorAll(".static-icon-trash"))
         .map(e => e.parentElement)
-        .filter(e => !e.classList.contains("hooked"))
+        .filter(e => !e?.classList.contains("hooked"))
         .forEach(e => {
-            e.classList.add("hooked")
+            e?.classList.add("hooked")
         })
 }
 
 function hookSaveEditButtons(element: HTMLElement) {
     element.querySelectorAll(".edit-comment-mode")
         .forEach(e => {
-            e.querySelector("button.save_comment").addEventListener("click", () => {
+            e.querySelector("button.save_comment")?.addEventListener("click", () => {
                 e.classList.remove(parsedClass);
                 void reloadComments();
             })
@@ -205,7 +208,7 @@ function markAsParsed(e: HTMLElement): HTMLElement {
 
 function markAsLoading(comment: CommentWithReferences): CommentWithReferences {
     let commentElement = document.querySelector(comment.elementId);
-    const textElement = commentElement.querySelector("span.comment-item-text")
+    const textElement = commentElement?.querySelector("span.comment-item-text")
     if (textElement === null) {
         return comment;
     }
@@ -218,20 +221,19 @@ function markAsLoading(comment: CommentWithReferences): CommentWithReferences {
     loadingDiv.classList.add("csic-loading");
     loadingDiv.append("Loading...");
     container.appendChild(loadingDiv);
-    textElement.appendChild(container);
+    textElement?.appendChild(container);
     return comment;
 }
 
 async function reloadComments(forced: boolean = false): Promise<void> {
     const currentLanguageId = await getCurrentLanguageId();
-    console.log(currentLanguageId);
     getCommentElements()
         .map(e => cleanupElement(e, forced))
         .filter(e => e !== undefined)
         .filter(e => e.id !== nonPersistedCommentId)
         .filter(e => notYetParsed(e))
         .map(e => markAsParsed(e))
-        .map(e => new CommentWithReferences(`#${e.id}`, e.querySelector(".comment-item-text")?.innerHTML))
+        .map(e => new CommentWithReferences(`#${e.id}`, e.querySelector(".comment-item-text")!.innerHTML!))
         .filter(comment => comment.elementId !== nonPersistedCommentId)
         .map(async comment => await getLinks(comment, currentLanguageId))
         .map(commentPromise => commentPromise.then(c => markAsLoading(c)))

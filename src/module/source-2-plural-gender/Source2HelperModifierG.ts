@@ -1,4 +1,4 @@
-import * as $ from 'jquery';
+import $ from 'jquery';
 import {Source2HelperAbstract} from "./Source2HelperAbstract";
 import {langDef} from "./langDef";
 import {
@@ -50,7 +50,7 @@ export class Source2HelperModifierG extends Source2HelperAbstract {
 		if(this.languageUsesGenders){
 			let $source2helperContent = $('#source2helperContent');
 			$source2helperContent.append(`<hr>`);
-			$.each(langDef.get(langPair).genders, function(key, value){
+			$.each(langDef.get(langPair)!.genders, function(key, value){
 				$source2helperContent.append(`<p><label for="suggestionGenderReceiver${value}"><b>${getGenderName(value)}</b></label></p>`);
 				$source2helperContent.append(`<textarea id="suggestionGenderReceiver${value}" class="suggestionGenderReceiver" data-gender="${value}">${translationTextArea.val()}</textarea>`).on('input', function(){$this.syncToSuggestion.call($this);}).on('input', function(){$this.validate.call($this);});
 			});
@@ -69,11 +69,11 @@ export class Source2HelperModifierG extends Source2HelperAbstract {
 		let pathSplit = window.location.pathname.split('/');
 		let langPair = pathSplit[4]; // e.g. "en-de"
 		let translationTextArea = getCrowdinTranslationTextArea();
-		let suggestionText = translationTextArea.val().toString();
+		let suggestionText = translationTextArea.val()!.toString();
 		
-		$.each(langDef.get(langPair).genders, function(key, value){
+		$.each(langDef.get(langPair)!.genders, function(key, value){
 			if(suggestionText.includes(`#|${value}|#`)){
-				let newValue = suggestionText.split(`#|${value}|#`).pop().split('#|')[0];
+				let newValue = suggestionText.split(`#|${value}|#`).pop()!.split('#|')[0];
 				$('#suggestionGenderReceiver' + value).val(newValue);
 			}
 		});
@@ -101,13 +101,13 @@ export class Source2HelperModifierG extends Source2HelperAbstract {
 		const pattern = /#\|(\w+)\|#(.*?)(?=#\|(\w+)\|#|$)/g;
 		let genderTagsDetected = [];
 		let match;
-		while ((match = pattern.exec(translationTextArea.val().toString())) !== null) {
+		while ((match = pattern.exec(translationTextArea.val()!.toString())) !== null) {
 			genderTagsDetected.push(match[1]);
 		}
 		
 		if(this.languageUsesGenders){
 			// missing gender tag
-			$.each(langDef.get(langPair).genders, function(key, value){
+			$.each(langDef.get(langPair)!.genders, function(key, value){
 				if(!genderTagsDetected.includes(value)){
 					errors.push(`Warning: Missing gender tag for ${getGenderName(value)} (<code>#|${value}#</code>)`);
 					return false;
@@ -127,7 +127,7 @@ export class Source2HelperModifierG extends Source2HelperAbstract {
 			// invalid gender tag
 			new Set(genderTagsDetected);
 			genderTagsDetected.forEach(genderTag => {
-				if(!langDef.get(langPair).genders.includes(genderTag)){
+				if(!langDef.get(langPair)!.genders.includes(genderTag)){
 					errors.push(`Warning: Invalid gender tag detected: <code>#|${genderTag}|#</code>`);
 				}
 			});

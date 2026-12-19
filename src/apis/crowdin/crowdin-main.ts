@@ -1,6 +1,6 @@
 import {CrowdinUserProjects} from "../../util/crowdin/api/user-projects/crowdin-user-projects";
 
-export async function getProjectId(url: URL): Promise<number | undefined> {
+export async function getProjectId(url: URL): Promise<number> {
     let projectId = url.pathname.split("/")[2];
     const int = parseInt(projectId);
     if (int) {
@@ -11,7 +11,7 @@ export async function getProjectId(url: URL): Promise<number | undefined> {
                 if (up) {
                     return up.id;
                 }
-                return undefined;
+                throw new Error("Could not find project");
             });
     }
 }

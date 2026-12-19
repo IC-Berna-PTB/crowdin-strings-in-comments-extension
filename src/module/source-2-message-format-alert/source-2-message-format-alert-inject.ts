@@ -9,7 +9,7 @@ observeElementEvenIfNotReady(".string-key-container--text", () => {
         warningWrapper = document.createElement("div");
         warningWrapper.id = wrapperId;
         const wrapper = document.querySelector(`.string-key-container--wrapper`);
-        wrapper.after(warningWrapper);
+        wrapper?.after(warningWrapper);
     }
 
     // @ts-expect-error crowdin not available while programming

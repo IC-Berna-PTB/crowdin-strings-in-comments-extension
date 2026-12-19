@@ -14,7 +14,7 @@ import {requestSettings} from "../../../../../common/extension-settings-client";
 
 
 function applyCollapseIfLong(element: HTMLElement, lengthToCollapse: number): HTMLElement {
-    let fullText = element.querySelector("span").innerHTML;
+    let fullText = element.querySelector("span")!.innerHTML;
     if (fullText.length <= lengthToCollapse) {
         return element;
     }
@@ -43,7 +43,9 @@ function textToHtml(text: string): HTMLElement {
         result.append(string);
         result.appendChild(document.createElement("br"));
     }
-    result.removeChild(result.lastChild);
+    if (result.lastChild) {
+        result.removeChild(result.lastChild);
+    }
     return result;
 }
 
@@ -55,7 +57,7 @@ export class ReferencedStringActual extends ReferencedString implements Htmleabl
     id: ReferencedStringId;
     filePath?: string;
 
-    constructor(projectId: number, stringId: number, source: string, translation?: string, translationStatus?: TranslationStatus, key?: string, filePath?: string) {
+    constructor(projectId: number, stringId: number, source: string, translationStatus: TranslationStatus, translation?: string, key?: string, filePath?: string) {
         super();
         this.source = source;
         this.translation = translation;
@@ -115,7 +117,7 @@ export class ReferencedStringActual extends ReferencedString implements Htmleabl
                         break;
                     case ClickBehaviorOption.COPY_TO_CLIPBOARD.id:
                     default:
-                        void navigator.clipboard.writeText(this.translation);
+                        void navigator.clipboard.writeText(this.translation!);
 
                 }
             })
@@ -161,12 +163,6 @@ export class ReferencedStringActual extends ReferencedString implements Htmleabl
 }
 
 export function fromPhrasesResponseDataPhrase(phrase: CrowdinPhrasesResponseDataPhrase, query: ReferencedSearchQuery) {
-    return new ReferencedStringActual(query.getProjectId(),
-        phrase.id,
-        phrase.text,
-        phrase.top_suggestion_text,
-        convertCrowdinTranslationStatus(phrase.translation_status),
-        phrase.key,
-        phrase.file_path)
+    return new ReferencedStringActual(query.getProjectId(), phrase.id, phrase.text, convertCrowdinTranslationStatus(phrase.translation_status), phrase.top_suggestion_text, phrase.key, phrase.file_path)
 }
 

@@ -28,10 +28,10 @@ listenToExtensionMessage<void>(ExtensionMessageId.COPY_SLACK_FORMATTED_URL_TO_CL
 const CLASS_NAME = "csic-prevent-key-copy-applied";
 
 function preventCopyTooltip() {
-    let tooltipContent: HTMLDivElement = document.querySelector("div.TooltipContent");
+    let tooltipContent: HTMLDivElement | null = document.querySelector("div.TooltipContent");
     if (tooltipContent) {
-        let shortcutInfo: HTMLDivElement = tooltipContent.querySelector("div.shortcut-info");
-        if (shortcutInfo && shortcutInfo.innerText.trim() === "Click to copy") {
+        let shortcutInfo: HTMLDivElement | null = tooltipContent.querySelector("div.shortcut-info");
+        if (shortcutInfo?.innerText.trim() === "Click to copy") {
             tooltipContent.hidden = true;
         }
     }
@@ -48,7 +48,7 @@ function hookTextContainer() {
         e.style.marginTop = "auto";
         e.style.marginBottom = "auto";
 
-        const keyIcon: HTMLElement = document.querySelector(".string-key-container--icon");
+        const keyIcon: HTMLElement = document.querySelector(".string-key-container--icon")!;
         keyIcon.style.marginTop = "auto";
         keyIcon.style.marginBottom = "auto";
         keyIcon.style.marginLeft = "4px";

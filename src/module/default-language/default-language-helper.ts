@@ -15,7 +15,7 @@ export async function getDefaultLanguageForCurrentDomain(): Promise<number> {
         .then(i => getDefaultLanguageForDomain(i.data.auth.domain))
 }
 
-export function getDefaultLanguageForDomainInSettings(settings: ExtensionSettings, domain: string): number {
+export function getDefaultLanguageForDomainInSettings(settings: ExtensionSettings, domain: string | null): number {
     const array = getDomainEntryArray(settings);
     let domainEntry = array.find(e => e.d === domain);
     if (!domainEntry) {
@@ -86,7 +86,7 @@ export function setDefaultLanguageForDomain(settings: ExtensionSettings, domain:
     saveNewLanguageSettings(settings, array);
 }
 
-export function setDefaultLanguageForProject(settings: ExtensionSettings, domain: string | null, projectId: number, languageId: number) {
+export function setDefaultLanguageForProject(settings: ExtensionSettings, domain: string | null, projectId: number | null, languageId: number) {
     const array = getDomainEntryArray(settings);
     let domainEntry = array.find(e => e.d === domain);
     if (!domainEntry) {
@@ -95,7 +95,7 @@ export function setDefaultLanguageForProject(settings: ExtensionSettings, domain
     }
     const filteredProjects = domainEntry.p.filter(p => p.p === projectId);
     if (languageId !== INVALID_LANGUAGE) {
-        filteredProjects.push(new ProjectLanguage(projectId, languageId));
+        filteredProjects.push(new ProjectLanguage(languageId, projectId));
     }
     domainEntry.p = filteredProjects;
     saveNewLanguageSettings(settings, array);
@@ -134,8 +134,9 @@ export class ProjectLanguage {
     l: number;
 
 
-    constructor(projectId: number | null, languageId: number) {
+    constructor(languageId: number, projectId: number | null = null, domainId: string | null = null) {
         this.p = projectId;
         this.l = languageId;
+        this.d = domainId;
     }
 }

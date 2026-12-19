@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "version": "3.20.11",
+  "version": "3.21.0",
   "name": "Enhanced Crowdin",
   "description": "New features and QoL for Crowdin",
   "icons": {
@@ -28,6 +28,7 @@
         "extension-settings-server.js",
         "highlander-approval.js",
         "embiggen-submit.js",
+        "disable-glossary-click.js",
         "common.js"
       ]
     },
@@ -83,6 +84,7 @@
         "dark-theme-html-preview-inject.js",
         "all-content-redirect-inject.js",
         "highlander-approval-inject.js",
+        "disable-glossary-click-inject.js",
         "common-inject.js",
         "source-2-plural-gender-inject.js",
         "source-2-message-format-alert-inject.js"

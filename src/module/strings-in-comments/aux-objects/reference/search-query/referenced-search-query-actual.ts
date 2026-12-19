@@ -27,12 +27,12 @@ export class ReferencedSearchQueryActual extends ReferencedSearchQuery implement
         const upperLabel = this.createUpperLabelElement();
         div.append(upperLabel);
         if (this.totalResults === 1 && this.results.length === 1) {
-            div.append(this.results[0].generateHtml());
+            div.append(this.results[0].generateHtml()!);
         } else {
             const resultsContainer = document.createElement("div");
             resultsContainer.classList.add("csic-search-query--results-container");
             for (let i = 0; i < Math.min(this.results.length); i++) {
-                resultsContainer.append(this.results[i].generateHtml())
+                resultsContainer.append(this.results[i].generateHtml()!)
                 const separator = document.createElement("hr");
                 separator.classList.add("csic-separator");
                 resultsContainer.append(separator);
@@ -80,9 +80,9 @@ export class ReferencedSearchQueryActual extends ReferencedSearchQuery implement
         return firstLineSpan;
     }
 
-    private createSearchTargetElement() {
-        if (this.toCrowdinSearchParameters().query && this.toCrowdinSearchParameters().query.trim() !== "") {
-            return this.toCrowdinSearchParameters().query.trim();
+    private createSearchTargetElement(): string | HTMLSpanElement {
+        if (this.toCrowdinSearchParameters().query && this.toCrowdinSearchParameters().query!.trim() !== "") {
+            return this.toCrowdinSearchParameters().query!.trim();
         }
         const span = document.createElement("span");
         span.classList.add("csic-muted");

@@ -36,7 +36,7 @@ const updateStringUrlInterval = setInterval(() => {
     }
 }, 500);
 
-let phrases: CrowdinPhrasesResponse = null;
+let phrases: CrowdinPhrasesResponse | null = null;
 const insertCopyWithoutLanguageForCurrentStringInterval = setInterval(() => {
     const buttonElement = document.querySelector("#string-options-link");
     const listElement = document.querySelector("#file_options");
@@ -47,7 +47,7 @@ const insertCopyWithoutLanguageForCurrentStringInterval = setInterval(() => {
             .find(e => e.textContent === "Copy String URL");
 
         const languagelessCopy = document.createElement("li");
-        regularCopyButton.after(languagelessCopy);
+        regularCopyButton?.after(languagelessCopy);
         const languagelessCopyAnchor = document.createElement("a");
         languagelessCopy.append(languagelessCopyAnchor);
         languagelessCopyAnchor.append("Copy Language-Agnostic URL");
@@ -89,7 +89,7 @@ const insertCopyWithoutLanguageForStringListInterval = setInterval(() => {
                 const button = listElement.querySelector(".contexify_item[data-testid='copyStringUrl']");
 
                 const languagelessButton = document.createElement("div");
-                button.after(languagelessButton);
+                button?.after(languagelessButton);
                 languagelessButton.classList.add("contexify_item");
                 languagelessButton.tabIndex = -1;
                 languagelessButton.ariaDisabled = "false";
@@ -129,7 +129,7 @@ const insertCopyWithoutLanguageForStringListInterval = setInterval(() => {
                     }
                 })
 
-                button.after(languagelessButton, slackButton);
+                button?.after(languagelessButton, slackButton);
 
             })
                 .observe(listElement, {childList: true})

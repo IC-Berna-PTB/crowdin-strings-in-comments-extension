@@ -26,11 +26,11 @@ export class ReferencedStringId extends ReferencedString {
     }
 
     getFallbackFileId(): number | null {
-        return this.fallbackFileId;
+        return this.fallbackFileId ?? null;
     }
 
     getFallbackKey(): string | null {
-        return this.fallbackKey;
+        return this.fallbackKey ?? null;
     }
 
     static fromUrl(url: URL): ReferencedStringId {
@@ -38,7 +38,7 @@ export class ReferencedStringId extends ReferencedString {
         const projectId = parseInt(pathSplit[2]);
         const stringId = parseInt(url.hash.replace("#", ""));
         const fallbackFileId = parseInt(pathSplit[3]);
-        const fallbackKey = url.searchParams.get("csic-key");
+        const fallbackKey = url.searchParams.get("csic-key") ?? undefined;
         return new ReferencedStringId(projectId, stringId, fallbackFileId, fallbackKey);
     }
 

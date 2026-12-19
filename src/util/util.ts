@@ -2,16 +2,16 @@ import {getCurrentLanguagePair} from "./getFetchParams";
 import {ExtensionMessage, ExtensionMessageId} from "../common/extension-message";
 import {ClassConstructor, plainToInstance} from "class-transformer";
 
-export function elementReady(selector: string) {
+export function elementReady(selector: string): Promise<HTMLElement> {
     return new Promise((resolve) => {
-        const el = document.querySelector(selector);
+        const el = document.querySelector(selector) as HTMLElement | null;
         if (el) {
             resolve(el);
         }
 
         new MutationObserver((_mutationRecords, observer) => {
             Array.from(document.querySelectorAll(selector)).forEach(element => {
-                resolve(element);
+                resolve(element as HTMLElement);
                 observer.disconnect();
             });
         })
@@ -22,12 +22,12 @@ export function elementReady(selector: string) {
     });
 }
 
-export function observeElementEvenIfNotReady(selector: string, observer: (element: HTMLElement, disconnect: () => void) => void, callImmediately: boolean = false): void {
+export function observeElementEvenIfNotReady<T extends HTMLElement>(selector: string, observer: (element: T, disconnect: () => void) => void, callImmediately: boolean = false): void {
     elementReady(selector).then((element: HTMLElement) => {
-        const mutationObserver = new MutationObserver(() => observer(element, () => mutationObserver.disconnect()));
+        const mutationObserver = new MutationObserver(() => observer(element as T, () => mutationObserver.disconnect()));
         mutationObserver.observe(element, { childList: true, subtree: true })
         if (callImmediately) {
-            observer(element, () => mutationObserver.disconnect());
+            observer(element as T, () => mutationObserver.disconnect());
         }
     })
 }
